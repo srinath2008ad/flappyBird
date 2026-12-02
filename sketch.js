@@ -1,6 +1,7 @@
 const r = require("raylib");
 const b = require("./bird.js");
 const o = require("./obstacle.js");
+const { moveCould, isOut, hasFlyPressed, hasResetKeyPressed, resetGame } = require("./game.js");
 
 function running() {
     return !r.WindowShouldClose();
@@ -10,7 +11,7 @@ function setup() {
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(1200, 800, "Flappy Bird");
-    r.SetTargetFPS(220);
+    r.SetTargetFPS(200);
 
     const cloud1 = r.LoadTexture("./clouds/cloud1.png");
     const cloud2 = r.LoadTexture("./clouds/cloud2.png");
@@ -73,39 +74,48 @@ function setup() {
     const gravity = { x: 0, y: 0.3 * 60 * 60 };
 
     const startFlying = false;
-    const isOut = false;
+    const isGameOver = false;
     const score = 0;
 
     const gameElements = {
         sky, ground, bird, obstacles, cloud1, cloud2, cloud1Pos, cloud2Pos
     }
     const gameStatus = {
-        isOut, startFlying, score
+        isGameOver, startFlying, score
     }
     const gamePhysics = {
         gravity, obstacleVelocity
     }
 
-    return { gameElements, gamePhysics, gameStatus };
-}
+    const intialState = {
+        bird: { ...bird },
+        obstacles: structuredClone(obstacles),
+        cloud1Pos: { ...cloud1Pos },
+        cloud2Pos: { ...cloud2Pos },
+        startFlying: false,
+        isGameOver: false,
+        score: 0
+    }
 
-function isKeyPressed() {
-    return r.IsKeyPressed(r.KEY_SPACE);
+    return { gameElements, gamePhysics, gameStatus, intialState };
 }
 
 function update(world) {
-
     const gameElements = world.gameElements;
     const gamePhysics = world.gamePhysics;
     const gameStatus = world.gameStatus;
 
-    if (isKeyPressed()) {
+    if (hasFlyPressed()) {
         gameStatus.startFlying = true;
         b.startFlying(gameElements.bird);
     }
 
+    if (gameStatus.isGameOver && hasResetKeyPressed()) {
+        resetGame(world, world.intialState)
+    }
+
     if (gameStatus.startFlying) {
-        if (gameStatus.isOut) {
+        if (gameStatus.isGameOver) {
             return;
         }
 
@@ -119,8 +129,7 @@ function update(world) {
 
         o.moveObstacles(gameElements.obstacles, gamePhysics.obstacleVelocity, dt);
 
-        gameStatus.isOut = b.checkCollision(gameElements.bird, gameElements.obstacles, gameElements.ground.y)
-            || b.hasTouchedGround(gameElements.bird, gameElements.ground.y);
+        gameStatus.isGameOver = isOut(gameElements.bird, gameElements.obstacles, gameElements.ground.y);
 
         if (b.hasCrossedPillar(gameElements.bird, gameElements.obstacles[0])) {
             gameStatus.score++;
@@ -128,18 +137,11 @@ function update(world) {
     }
 }
 
-function moveCould(cloud) {
-    cloud.x -= 0.5;
-
-    if (cloud.x < -200) {
-        cloud.x = 1200;
-    }
-}
 
 function draw({ gameElements, gameStatus }) {
 
     const { sky, cloud1, cloud2, ground, bird, obstacles, cloud1Pos, cloud2Pos } = gameElements;
-    const { score, startFlying, isOut } = gameStatus;
+    const { score, startFlying, isGameOver } = gameStatus;
 
     r.BeginDrawing();
 
@@ -148,17 +150,20 @@ function draw({ gameElements, gameStatus }) {
     r.DrawRectangleGradientV(sky.x, sky.y, sky.width, sky.height, sky.color, r.WHITE);
     r.DrawTextureEx(cloud1, cloud1Pos, 0, 0.3, r.WHITE);
     r.DrawTextureEx(cloud2, cloud2Pos, 0, 0.3, r.WHITE);
+
     r.DrawRectangleRec(ground, ground.color);
-    r.DrawRectangleRec(bird, bird.color);
     o.drawObstacle(obstacles, ground.y);
+    r.DrawRectangleRec(bird, bird.color);
+
     r.DrawText(`SCORE ${score}`, 500, 20, 30, r.DARKBROWN);
-    
+
     if (!startFlying) {
         r.DrawText(`Click Space to start palying`, 300, 350, 30, r.DARKBROWN)
     }
 
-    if (isOut) {
-        r.DrawText("GameOver", 350, 150, 100, r.YELLOW)
+    if (isGameOver) {
+        r.DrawText("GameOver", 350, 150, 100, r.YELLOW);
+        r.DrawText("Click R to restart", 350, 260, 20, r.BROWN);
     }
 
     r.EndDrawing();

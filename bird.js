@@ -2,6 +2,12 @@ const hasBirdReachedGround = function (birdY, birdHeight, groundY) {
     return (birdY + birdHeight) > groundY;
 }
 
+const resetBird = function (bird) {
+    bird.flyVelocity.x = 0;
+    bird.flyVelocity.y = 0;
+    bird.isFlying = false;
+}
+
 const pullBird = function (bird, gravity, dt, ground) {
     if (!hasBirdReachedGround(bird.y, bird.height, ground.y)) {
         bird.x += gravity.x * dt;
@@ -17,12 +23,6 @@ const startFlying = function (bird) {
 
     bird.flyVelocity.x = bird.initialFlyVelocity.x;
     bird.flyVelocity.y = bird.initialFlyVelocity.y;
-}
-
-const resetBird = function (bird) {
-    bird.flyVelocity.x = 0;
-    bird.flyVelocity.y = 0;
-    bird.isFlying = false;
 }
 
 const flyBird = function (bird, gravity, dt) {
@@ -77,6 +77,10 @@ const hasTouchedGround = function (bird, groundY) {
     return (bird.y + bird.height) > groundY
 }
 
+const hasCrossedSky = function (bird) {
+    return bird.y < 0;
+}
+
 const hasCrossedPillar = function (bird, obstacle) {
     if (!obstacle.birdCrossed && bird.x > obstacle.x + obstacle.width) {
         obstacle.birdCrossed = true;
@@ -91,5 +95,6 @@ module.exports = {
     flyBird,
     checkCollision,
     hasTouchedGround,
-    hasCrossedPillar
+    hasCrossedPillar,
+    hasCrossedSky
 }   
