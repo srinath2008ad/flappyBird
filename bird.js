@@ -1,3 +1,5 @@
+const r = require("raylib")
+
 const hasBirdReachedGround = function (birdY, birdHeight, groundY) {
     return (birdY + birdHeight) > groundY;
 }
@@ -33,7 +35,7 @@ const flyBird = function (bird, gravity, dt) {
     bird.flyVelocity.y -= gravity.y * dt;
 
     if (bird.flyVelocity.y < 0) {
-        resetBird(bird)
+        resetBird(bird);
     }
 }
 
@@ -89,6 +91,10 @@ const hasCrossedPillar = function (bird, obstacle) {
     return false;
 }
 
+const drawBird = (birdBody, bird) => {
+    r.DrawTextureEx(birdBody, { x: bird.x, y: bird.y }, 0, 0.06, r.WHITE);
+}
+
 module.exports = {
     pullBird,
     startFlying,
@@ -96,5 +102,6 @@ module.exports = {
     checkCollision,
     hasTouchedGround,
     hasCrossedPillar,
-    hasCrossedSky
+    hasCrossedSky,
+    drawBird
 }   

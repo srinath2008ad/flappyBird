@@ -9,8 +9,8 @@ function moveCould(cloud) {
     }
 }
 
-function isOut(bird, obstacles, groundY, obstacleOffset) {
-    const hasCollided = b.checkCollision(bird, obstacles, groundY, obstacleOffset);
+function isOut(bird, obstacles, groundY) {
+    const hasCollided = b.checkCollision(bird, obstacles, groundY);
     const hasTouchedGround = b.hasTouchedGround(bird, groundY);
     const hascrossedSky = b.hasCrossedSky(bird);
 
@@ -26,14 +26,14 @@ function hasResetKeyPressed() {
 }
 
 const resetGame = (world, intialState) => {
-    world.gameElements.bird = intialState.bird
-    world.gameElements.obstacles = intialState.obstacles
-    world.gameElements.cloud1Pos = intialState.cloud1Pos
-    world.gameElements.cloud2Pos = intialState.cloud2Pos
+    world.gameElements.bird = structuredClone(intialState.bird)
+    world.gameElements.obstacles = structuredClone(intialState.obstacles)
+    world.gameElements.cloud1Pos = structuredClone(intialState.cloud1Pos)
+    world.gameElements.cloud2Pos = structuredClone(intialState.cloud2Pos)
 
-    world.gameStatus.startFlying = intialState.startFlying
-    world.gameStatus.isGameOver = intialState.isGameOver
-    world.gameStatus.score = intialState.score
+    world.gameStatus.startFlying = structuredClone(intialState.startFlying)
+    world.gameStatus.isGameOver = structuredClone(intialState.isGameOver)
+    world.gameStatus.score = structuredClone(intialState.score)
 }
 
 module.exports = {

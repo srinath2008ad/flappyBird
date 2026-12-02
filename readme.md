@@ -208,3 +208,4 @@ The game should end when:
 - Does the game detect collisions too early?
 - Does it sometimes miss collisions?
 - Are all four losing conditions handled?
+

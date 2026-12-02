@@ -15,6 +15,7 @@ function setup() {
 
     const cloud1 = r.LoadTexture("./clouds/cloud1.png");
     const cloud2 = r.LoadTexture("./clouds/cloud2.png");
+    const birdBody = r.LoadTexture("./bird/bird.png");
 
     const cloud1Pos = {
         x: 500,
@@ -28,12 +29,12 @@ function setup() {
     const bird = {
         x: 200,
         y: 350,
-        width: 40,
-        height: 30,
+        width: 64.8,
+        height: 29.94,
         color: { r: 213, g: 182, b: 10, a: 255 },
         initialFlyVelocity: { x: 0, y: 0.4 * 60 * 60 },
         flyVelocity: { x: 0, y: 0 },
-        isFlying: false
+        isFlying: false,
     }
 
     const sky = {
@@ -88,16 +89,16 @@ function setup() {
     }
 
     const intialState = {
-        bird: { ...bird },
+        bird: structuredClone(bird),
         obstacles: structuredClone(obstacles),
-        cloud1Pos: { ...cloud1Pos },
-        cloud2Pos: { ...cloud2Pos },
+        cloud1Pos: structuredClone(cloud1Pos),
+        cloud2Pos: structuredClone(cloud2Pos),
         startFlying: false,
         isGameOver: false,
         score: 0
     }
 
-    return { gameElements, gamePhysics, gameStatus, intialState };
+    return { gameElements, gamePhysics, gameStatus, intialState, birdBody };
 }
 
 function update(world) {
@@ -138,7 +139,7 @@ function update(world) {
 }
 
 
-function draw({ gameElements, gameStatus }) {
+function draw({ gameElements, gameStatus, birdBody }) {
 
     const { sky, cloud1, cloud2, ground, bird, obstacles, cloud1Pos, cloud2Pos } = gameElements;
     const { score, startFlying, isGameOver } = gameStatus;
@@ -153,7 +154,7 @@ function draw({ gameElements, gameStatus }) {
 
     r.DrawRectangleRec(ground, ground.color);
     o.drawObstacle(obstacles, ground.y);
-    r.DrawRectangleRec(bird, bird.color);
+    b.drawBird(birdBody, bird);
 
     r.DrawText(`SCORE ${score}`, 500, 20, 30, r.DARKBROWN);
 
