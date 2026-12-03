@@ -3,11 +3,11 @@ const b = require("./bird.js");
 const o = require("./obstacle.js");
 const { moveCould, isOut, hasFlyPressed, hasResetKeyPressed, resetGame } = require("./game.js");
 
-function running() {
+const running = () => {
     return !r.WindowShouldClose();
 }
 
-function setup() {
+const setup = () => {
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(1200, 800, "Flappy Bird");
@@ -101,7 +101,7 @@ function setup() {
     return { gameElements, gamePhysics, gameStatus, intialState, birdBody };
 }
 
-function update(world) {
+const update = (world) => {
     const gameElements = world.gameElements;
     const gamePhysics = world.gamePhysics;
     const gameStatus = world.gameStatus;
@@ -139,7 +139,7 @@ function update(world) {
 }
 
 
-function draw({ gameElements, gameStatus, birdBody }) {
+const draw = ({ gameElements, gameStatus, birdBody }) => {
 
     const { sky, cloud1, cloud2, ground, bird, obstacles, cloud1Pos, cloud2Pos } = gameElements;
     const { score, startFlying, isGameOver } = gameStatus;
@@ -170,7 +170,7 @@ function draw({ gameElements, gameStatus, birdBody }) {
     r.EndDrawing();
 }
 
-function teardown({ gameElements }) {
+const teardown = ({ gameElements }) => {
     r.UnloadTexture(gameElements.cloud1);
     r.UnloadTexture(gameElements.cloud2);
     r.CloseWindow();

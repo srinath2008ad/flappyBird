@@ -1,16 +1,16 @@
 const r = require("raylib")
 
-const hasBirdReachedGround = function (birdY, birdHeight, groundY) {
+const hasBirdReachedGround = (birdY, birdHeight, groundY) => {
     return (birdY + birdHeight) > groundY;
 }
 
-const resetBird = function (bird) {
+const resetBird = (bird) => {
     bird.flyVelocity.x = 0;
     bird.flyVelocity.y = 0;
     bird.isFlying = false;
 }
 
-const pullBird = function (bird, gravity, dt, ground) {
+const pullBird = (bird, gravity, dt, ground) => {
     if (!hasBirdReachedGround(bird.y, bird.height, ground.y)) {
         bird.x += gravity.x * dt;
         bird.y += gravity.y * dt;
@@ -20,14 +20,14 @@ const pullBird = function (bird, gravity, dt, ground) {
     }
 }
 
-const startFlying = function (bird) {
+const startFlying = (bird) => {
     bird.isFlying = true;
 
     bird.flyVelocity.x = bird.initialFlyVelocity.x;
     bird.flyVelocity.y = bird.initialFlyVelocity.y;
 }
 
-const flyBird = function (bird, gravity, dt) {
+const flyBird = (bird, gravity, dt) => {
     bird.x -= bird.flyVelocity.x * dt
     bird.y -= bird.flyVelocity.y * dt;
 
@@ -39,11 +39,11 @@ const flyBird = function (bird, gravity, dt) {
     }
 }
 
-const isWithinRange = function (point, start, range) {
+const isWithinRange = (point, start, range) => {
     return (point > start) && (point < start + range);
 }
 
-const checkCollisionRecs = function (rec1, rec2, pillar2) {
+const checkCollisionRecs = (rec1, rec2, pillar2) => {
     const horizontalCollision = isWithinRange(rec1.x, rec2.x, rec2.width)
         || isWithinRange(rec1.x + rec1.width, rec2.x, rec2.width);
 
@@ -58,7 +58,7 @@ const checkCollisionRecs = function (rec1, rec2, pillar2) {
     return horizontalCollision && verticalCollison;
 }
 
-const checkCollision = function (bird, obstacles, groundY) {
+const checkCollision = (bird, obstacles, groundY) => {
     for (const obstacle of obstacles) {
 
         const bottomPillar = {
@@ -75,15 +75,15 @@ const checkCollision = function (bird, obstacles, groundY) {
     }
 }
 
-const hasTouchedGround = function (bird, groundY) {
+const hasTouchedGround = (bird, groundY) => {
     return (bird.y + bird.height) > groundY
 }
 
-const hasCrossedSky = function (bird) {
+const hasCrossedSky = (bird) => {
     return bird.y < 0;
 }
 
-const hasCrossedPillar = function (bird, obstacle) {
+const hasCrossedPillar = (bird, obstacle) => {
     if (!obstacle.birdCrossed && bird.x > obstacle.x + obstacle.width) {
         obstacle.birdCrossed = true;
         return true;

@@ -1,7 +1,7 @@
 const r = require("raylib");
 const b = require("./bird");
 
-function moveCould(cloud) {
+const moveCould = (cloud) => {
     cloud.x -= 0.5;
 
     if (cloud.x < -200) {
@@ -9,7 +9,7 @@ function moveCould(cloud) {
     }
 }
 
-function isOut(bird, obstacles, groundY) {
+const isOut = (bird, obstacles, groundY) => {
     const hasCollided = b.checkCollision(bird, obstacles, groundY);
     const hasTouchedGround = b.hasTouchedGround(bird, groundY);
     const hascrossedSky = b.hasCrossedSky(bird);
@@ -17,11 +17,11 @@ function isOut(bird, obstacles, groundY) {
     return hasCollided || hasTouchedGround || hascrossedSky;
 }
 
-function hasFlyPressed() {
+const hasFlyPressed = () => {
     return r.IsKeyPressed(r.KEY_SPACE);
 }
 
-function hasResetKeyPressed() {
+const hasResetKeyPressed = () => {
     return r.IsKeyPressed(r.KEY_R);
 }
 
