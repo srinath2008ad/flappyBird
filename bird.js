@@ -58,7 +58,7 @@ const checkCollisionRecs = (rec1, rec2, pillar2) => {
     return horizontalCollision && verticalCollison;
 }
 
-const checkCollision = (bird, obstacles, groundY) => {
+const checkCollision = (bird, obstacles, skyHeight) => {
     for (const obstacle of obstacles) {
 
         const bottomPillar = {
@@ -67,7 +67,7 @@ const checkCollision = (bird, obstacles, groundY) => {
             width: obstacle.width
         }
 
-        bottomPillar.height = groundY - bottomPillar.y
+        bottomPillar.height = skyHeight - bottomPillar.y
 
         if (checkCollisionRecs(bird, obstacle, bottomPillar)) {
             return true;
@@ -92,7 +92,11 @@ const hasCrossedPillar = (bird, obstacle) => {
 }
 
 const drawBird = (birdBody, bird) => {
-    r.DrawTextureEx(birdBody, { x: bird.x, y: bird.y }, 0, 0.06, r.WHITE);
+    r.DrawTextureEx(birdBody, { x: bird.x, y: bird.y }, bird.rotation, 0.06, r.WHITE);
+}
+
+const makeBirdFall = (bird) => {
+    bird.rotation--;
 }
 
 module.exports = {
@@ -103,5 +107,6 @@ module.exports = {
     hasTouchedGround,
     hasCrossedPillar,
     hasCrossedSky,
-    drawBird
+    drawBird,
+    makeBirdFall
 }   

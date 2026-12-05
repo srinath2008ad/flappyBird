@@ -39,6 +39,7 @@ const setup = () => {
         initialFlyVelocity: { x: 0, y: 0.4 * 60 * 60 },
         flyVelocity: { x: 0, y: 0 },
         isFlying: false,
+        rotation: 0
     }
 
     const sky = {
@@ -87,13 +88,14 @@ const setup = () => {
 
     const startFlying = false;
     const isGameOver = false;
+    const hasCollided = false;
     const score = 0;
 
     const gameElements = {
         sky, ground, ground2, bird, obstacles, cloud1, cloud2, cloud1Pos, cloud2Pos, birdBody, grass
     }
     const gameStatus = {
-        isGameOver, startFlying, score
+        isGameOver, startFlying, score, hasCollided
     }
     const gamePhysics = {
         gravity, obstacleVelocity, cloudVelocity
@@ -122,7 +124,7 @@ const update = (world) => {
         b.startFlying(gameElements.bird);
     }
 
-    if (gameStatus.isGameOver && hasResetKeyPressed()) {
+    if ((gameStatus.hasCollided || gameStatus.isGameOver) && hasResetKeyPressed()) {
         resetGame(world, world.intialState)
     }
 
@@ -139,10 +141,18 @@ const update = (world) => {
         b.flyBird(gameElements.bird, gamePhysics.gravity, dt);
         b.pullBird(gameElements.bird, gamePhysics.gravity, dt, gameElements.sky.height);
 
-        moveGround([gameElements.ground, gameElements.ground2], gamePhysics.obstacleVelocity, dt);
-        o.moveObstacles(gameElements.obstacles, gamePhysics.obstacleVelocity, dt);
+        if (!gameStatus.hasCollided) {
+            moveGround([gameElements.ground, gameElements.ground2], gamePhysics.obstacleVelocity, dt);
+            o.moveObstacles(gameElements.obstacles, gamePhysics.obstacleVelocity, dt);
 
-        gameStatus.isGameOver = isOut(gameElements.bird, gameElements.obstacles, gameElements.sky.height);
+            gameStatus.hasCollided = b.checkCollision(gameElements.bird, gameElements.obstacles, gameElements.sky.height);
+        }
+
+        if (gameStatus.hasCollided) {
+            b.makeBirdFall(gameElements.bird)
+        }
+
+        gameStatus.isGameOver = isOut(gameElements.bird, gameElements.sky.height);
 
         if (b.hasCrossedPillar(gameElements.bird, gameElements.obstacles[0])) {
             gameStatus.score++;
@@ -154,7 +164,7 @@ const update = (world) => {
 const draw = ({ gameElements, gameStatus }) => {
 
     const { sky, cloud1, cloud2, ground, ground2, bird, obstacles, cloud1Pos, cloud2Pos, birdBody, grass } = gameElements;
-    const { score, startFlying, isGameOver } = gameStatus
+    const { score, startFlying, hasCollided } = gameStatus
 
     r.BeginDrawing();
 
@@ -175,7 +185,7 @@ const draw = ({ gameElements, gameStatus }) => {
         r.DrawText(`Click Space to start palying`, 300, 350, 30, r.DARKBROWN)
     }
 
-    if (isGameOver) {
+    if (hasCollided) {
         r.DrawText("GameOver", 350, 150, 100, r.YELLOW);
         r.DrawText("Click R to restart", 350, 260, 20, r.BROWN);
     }
