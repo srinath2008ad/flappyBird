@@ -6,7 +6,7 @@ const getRandomObstacle = function (lastObstacle, obstacleGap) {
         x: lastObstacle.x + obstacleGap,
         y: 0,
         width: 100,
-        height: g.getRandom(200, 500),
+        height: g.getRandom(100, 400),
         gap: 200,
         color: { r: 186, g: 140, b: 99, a: 255 },
         birdCrossed: false
@@ -40,7 +40,7 @@ const moveObstacles = function (obstacles, velocity, dt) {
 
         if (obstacle.x + obstacle.width < 0) {
             obstacles.shift();
-            obstacles.push(getRandomObstacle(obstacles.at(-1), 300));
+            obstacles.push(getRandomObstacle(obstacles.at(-1), 500));
         }
     }
 }

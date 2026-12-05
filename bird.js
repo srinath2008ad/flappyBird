@@ -40,23 +40,11 @@ const flyBird = (bird, gravity, dt) => {
     }
 }
 
-const isWithinRange = (point, start, range) => {
-    return (point > start) && (point < start + range);
-}
+const checkCollisionRecs = (rec1, pillar1, pillar2) => {
+    const pillar1Collision = r.CheckCollisionRecs(rec1, pillar1);
+    const pillar2Collision = r.CheckCollisionRecs(rec1, pillar2);
 
-const checkCollisionRecs = (rec1, rec2, pillar2) => {
-    const horizontalCollision = isWithinRange(rec1.x, rec2.x, rec2.width)
-        || isWithinRange(rec1.x + rec1.width, rec2.x, rec2.width);
-
-    const pillar1Collision = isWithinRange(rec1.y, rec2.y, rec2.height) ||
-        isWithinRange(rec1.y + rec1.height, rec2.y, rec2.height);
-
-    const pillar2Collision = isWithinRange(rec1.y, pillar2.y, pillar2.height) ||
-        isWithinRange(rec1.y + rec1.height, pillar2.y, pillar2.height);
-
-    const verticalCollison = pillar1Collision || pillar2Collision;
-
-    return horizontalCollision && verticalCollison;
+    return pillar1Collision || pillar2Collision;
 }
 
 const checkCollision = (bird, obstacles, skyHeight) => {

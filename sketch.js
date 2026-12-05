@@ -78,10 +78,10 @@ const setup = () => {
         height: 100,
     }
 
-    const obstaclesGap = 300;
+    const obstaclesGap = 500;
     const obstacles = [
         {
-            x: 800,
+            x: 1300,
             y: 0,
             width: 100,
             height: 300,
@@ -96,10 +96,10 @@ const setup = () => {
     obstacles.push(o.getRandomObstacle(obstacles.at(-1), obstaclesGap))
     obstacles.push(o.getRandomObstacle(obstacles.at(-1), obstaclesGap))
 
-    const obstacleVelocity = 0.05 * 60 * 60;
+    const obstacleVelocity = 0.09 * 60 * 60;
     const gravity = { x: 0, y: 0.3 * 60 * 60 };
     const cloudVelocity = { x: 0.03 * 60 * 60, y: 0 };
-    const sunVelocity = { x: 0.009 * 60 * 60, y: 0 }
+    const sunVelocity = { x: 0.0009 * 60 * 60, y: 0 }
 
     const startFlying = false;
     const isGameOver = false;
@@ -139,6 +139,7 @@ const update = (world) => {
     const gamePhysics = world.gamePhysics;
     const gameStatus = world.gameStatus;
     const gameSounds = world.gameSounds
+    const dt = r.GetFrameTime();
 
     if (hasFlyPressed()) {
         gameStatus.startFlying = true;
@@ -149,13 +150,15 @@ const update = (world) => {
         resetGame(world, world.intialState)
     }
 
+    if (!(gameStatus.hasCollided || gameStatus.isGameOver)) {
+        moveGround([gameElements.ground, gameElements.ground2], gamePhysics.obstacleVelocity, dt);
+    }
+
     if (gameStatus.startFlying) {
 
         if (gameStatus.isGameOver) {
             return;
         }
-
-        const dt = r.GetFrameTime();
 
         moveCould(gameElements.cloud1Pos, gamePhysics.cloudVelocity, dt);
         moveCould(gameElements.cloud2Pos, gamePhysics.cloudVelocity, dt);
@@ -170,7 +173,6 @@ const update = (world) => {
                 r.PlaySound(gameSounds.wing)
             }
 
-            moveGround([gameElements.ground, gameElements.ground2], gamePhysics.obstacleVelocity, dt);
             o.moveObstacles(gameElements.obstacles, gamePhysics.obstacleVelocity, dt);
 
             gameStatus.hasCollided = b.checkCollision(gameElements.bird, gameElements.obstacles, gameElements.sky.height);
