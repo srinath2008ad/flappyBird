@@ -15,14 +15,14 @@ const getRandomObstacle = function (lastObstacle, obstacleGap) {
     return obstacle;
 }
 
-const drawObstacle = function (obstacles, groundY) {
+const drawObstacle = function (obstacles, skyHeight) {
     for (const obstacle of obstacles) {
         const bottom = {
             x: obstacle.x,
             y: obstacle.y + obstacle.height + obstacle.gap,
             width: obstacle.width
         }
-        bottom.height = groundY - bottom.y
+        bottom.height = skyHeight - bottom.y
 
         r.DrawRectangleRounded(obstacle, 0.2, 10, obstacle.color)
         r.DrawRectangleRounded(bottom, 0.2, 10, obstacle.color)
@@ -34,6 +34,7 @@ const drawObstacle = function (obstacles, groundY) {
 }
 
 const moveObstacles = function (obstacles, velocity, dt) {
+
     for (const obstacle of obstacles) {
         obstacle.x -= velocity * dt;
 

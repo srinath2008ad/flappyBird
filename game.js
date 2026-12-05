@@ -1,11 +1,22 @@
 const r = require("raylib");
 const b = require("./bird");
 
-const moveCould = (cloud) => {
-    cloud.x -= 0.5;
+const moveCould = (cloud, cloudvelocity, dt) => {
+    cloud.x -= cloudvelocity.x * dt;
+    cloud.y -= cloudvelocity.y * dt;
 
     if (cloud.x < -200) {
         cloud.x = 1200;
+    }
+}
+
+const moveGround = (grounds, velocity, dt) => {
+    for (const ground of grounds) {
+        ground.x -= velocity * dt;
+
+        if (ground.x + ground.width <= 0) {
+            ground.x = 1199;
+        }
     }
 }
 
@@ -42,6 +53,7 @@ module.exports = {
     hasResetKeyPressed,
     moveCould,
     isOut,
-    resetGame
+    resetGame,
+    moveGround
 }
 

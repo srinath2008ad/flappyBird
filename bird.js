@@ -10,8 +10,8 @@ const resetBird = (bird) => {
     bird.isFlying = false;
 }
 
-const pullBird = (bird, gravity, dt, ground) => {
-    if (!hasBirdReachedGround(bird.y, bird.height, ground.y)) {
+const pullBird = (bird, gravity, dt, skyEnd) => {
+    if (!hasBirdReachedGround(bird.y, bird.height, skyEnd)) {
         bird.x += gravity.x * dt;
         bird.y += gravity.y * dt;
     }

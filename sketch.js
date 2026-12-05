@@ -1,7 +1,7 @@
 const r = require("raylib");
 const b = require("./bird.js");
 const o = require("./obstacle.js");
-const { moveCould, isOut, hasFlyPressed, hasResetKeyPressed, resetGame } = require("./game.js");
+const { moveCould, isOut, hasFlyPressed, hasResetKeyPressed, resetGame, moveGround } = require("./game.js");
 
 const running = () => {
     return !r.WindowShouldClose();
@@ -13,9 +13,13 @@ const setup = () => {
     r.InitWindow(1200, 800, "Flappy Bird");
     r.SetTargetFPS(200);
 
-    const cloud1 = r.LoadTexture("./clouds/cloud1.png");
-    const cloud2 = r.LoadTexture("./clouds/cloud2.png");
-    const birdBody = r.LoadTexture("./bird/bird.png");
+    const cloud1 = r.LoadTexture("./assets/cloud1.png");
+    const cloud2 = r.LoadTexture("./assets/cloud2.png");
+    const birdBody = r.LoadTexture("assets/bird.png");
+    const grass = r.LoadTexture("./assets/grass.png")
+
+    grass.width = 1200;
+    grass.height = 120;
 
     const cloud1Pos = {
         x: 500,
@@ -47,10 +51,16 @@ const setup = () => {
 
     const ground = {
         x: 0,
-        y: 700,
+        y: 672,
         width: 1200,
         height: 100,
         color: { r: 52, g: 140, b: 49, a: 255 }
+    }
+    const ground2 = {
+        x: 1200,
+        y: 672,
+        width: 1200,
+        height: 100,
     }
 
     const obstaclesGap = 300;
@@ -73,19 +83,20 @@ const setup = () => {
 
     const obstacleVelocity = 0.05 * 60 * 60;
     const gravity = { x: 0, y: 0.3 * 60 * 60 };
+    const cloudVelocity = { x: 0.03 * 60 * 60, y: 0 };
 
     const startFlying = false;
     const isGameOver = false;
     const score = 0;
 
     const gameElements = {
-        sky, ground, bird, obstacles, cloud1, cloud2, cloud1Pos, cloud2Pos
+        sky, ground, ground2, bird, obstacles, cloud1, cloud2, cloud1Pos, cloud2Pos, birdBody, grass
     }
     const gameStatus = {
         isGameOver, startFlying, score
     }
     const gamePhysics = {
-        gravity, obstacleVelocity
+        gravity, obstacleVelocity, cloudVelocity
     }
 
     const intialState = {
@@ -98,7 +109,7 @@ const setup = () => {
         score: 0
     }
 
-    return { gameElements, gamePhysics, gameStatus, intialState, birdBody };
+    return { gameElements, gamePhysics, gameStatus, intialState };
 }
 
 const update = (world) => {
@@ -122,15 +133,16 @@ const update = (world) => {
 
         const dt = r.GetFrameTime();
 
-        moveCould(gameElements.cloud1Pos);
-        moveCould(gameElements.cloud2Pos);
+        moveCould(gameElements.cloud1Pos, gamePhysics.cloudVelocity, dt);
+        moveCould(gameElements.cloud2Pos, gamePhysics.cloudVelocity, dt);
 
         b.flyBird(gameElements.bird, gamePhysics.gravity, dt);
-        b.pullBird(gameElements.bird, gamePhysics.gravity, dt, gameElements.ground);
+        b.pullBird(gameElements.bird, gamePhysics.gravity, dt, gameElements.sky.height);
 
+        moveGround([gameElements.ground, gameElements.ground2], gamePhysics.obstacleVelocity, dt);
         o.moveObstacles(gameElements.obstacles, gamePhysics.obstacleVelocity, dt);
 
-        gameStatus.isGameOver = isOut(gameElements.bird, gameElements.obstacles, gameElements.ground.y);
+        gameStatus.isGameOver = isOut(gameElements.bird, gameElements.obstacles, gameElements.sky.height);
 
         if (b.hasCrossedPillar(gameElements.bird, gameElements.obstacles[0])) {
             gameStatus.score++;
@@ -139,10 +151,10 @@ const update = (world) => {
 }
 
 
-const draw = ({ gameElements, gameStatus, birdBody }) => {
+const draw = ({ gameElements, gameStatus }) => {
 
-    const { sky, cloud1, cloud2, ground, bird, obstacles, cloud1Pos, cloud2Pos } = gameElements;
-    const { score, startFlying, isGameOver } = gameStatus;
+    const { sky, cloud1, cloud2, ground, ground2, bird, obstacles, cloud1Pos, cloud2Pos, birdBody, grass } = gameElements;
+    const { score, startFlying, isGameOver } = gameStatus
 
     r.BeginDrawing();
 
@@ -152,8 +164,9 @@ const draw = ({ gameElements, gameStatus, birdBody }) => {
     r.DrawTextureEx(cloud1, cloud1Pos, 0, 0.3, r.WHITE);
     r.DrawTextureEx(cloud2, cloud2Pos, 0, 0.3, r.WHITE);
 
-    r.DrawRectangleRec(ground, ground.color);
-    o.drawObstacle(obstacles, ground.y);
+    r.DrawTextureEx(grass, ground, 0, 1, r.WHITE);
+    r.DrawTextureEx(grass, ground2, 0, 1, r.WHITE);
+    o.drawObstacle(obstacles, sky.height);
     b.drawBird(birdBody, bird);
 
     r.DrawText(`SCORE ${score}`, 500, 20, 30, r.DARKBROWN);
