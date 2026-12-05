@@ -10,6 +10,15 @@ const moveCould = (cloud, cloudvelocity, dt) => {
     }
 }
 
+const moveSun = (sun, sunvelocity, dt) => {
+    sun.x -= sunvelocity.x * dt;
+    sun.y -= sunvelocity.y * dt;
+
+    if (sun.x < -200) {
+        sun.x = 1200;
+    }
+}
+
 const moveGround = (grounds, velocity, dt) => {
     for (const ground of grounds) {
         ground.x -= velocity * dt;
@@ -47,6 +56,13 @@ const resetGame = (world, intialState) => {
     world.gameStatus.hasCollided = false;
 }
 
+function incrementScore(gameElements, point, gameStatus) {
+    if (b.hasCrossedPillar(gameElements.bird, gameElements.obstacles[0])) {
+        r.PlaySound(point);
+        gameStatus.score++;
+    }
+}
+
 module.exports = {
     hasFlyPressed,
     isOut,
@@ -54,6 +70,7 @@ module.exports = {
     moveCould,
     isOut,
     resetGame,
-    moveGround
+    moveGround,
+    incrementScore,
+    moveSun
 }
-

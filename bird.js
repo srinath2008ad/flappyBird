@@ -25,6 +25,7 @@ const startFlying = (bird) => {
 
     bird.flyVelocity.x = bird.initialFlyVelocity.x;
     bird.flyVelocity.y = bird.initialFlyVelocity.y;
+
 }
 
 const flyBird = (bird, gravity, dt) => {

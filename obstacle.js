@@ -24,12 +24,12 @@ const drawObstacle = function (obstacles, skyHeight) {
         }
         bottom.height = skyHeight - bottom.y
 
-        r.DrawRectangleRounded(obstacle, 0.2, 10, obstacle.color)
-        r.DrawRectangleRounded(bottom, 0.2, 10, obstacle.color)
+        r.DrawRectangleRounded(obstacle, 0.01, 100, obstacle.color)
+        r.DrawRectangleRounded(bottom, 0.01, 100, obstacle.color)
 
         const woodColor = { r: 126, g: 72, b: 51, a: 255 };
-        r.DrawRectangleRoundedLines(obstacle, 0.2, 10, 3, woodColor)
-        r.DrawRectangleRoundedLines(bottom, 0.2, 10, 3, woodColor)
+        r.DrawRectangleRoundedLines(obstacle, 0.01, 100, 3, woodColor)
+        r.DrawRectangleRoundedLines(bottom, 0.01, 100, 3, woodColor)
     }
 }
 
