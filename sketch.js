@@ -182,9 +182,6 @@ const update = (world) => {
             }
         }
 
-        if (gameStatus.hasCollided) {
-            b.makeBirdFall(gameElements.bird)
-        }
 
         gameStatus.isGameOver = isOut(gameElements.bird, gameElements.ground.y);
 
@@ -193,6 +190,10 @@ const update = (world) => {
         }
 
         incrementScore(gameElements, gameSounds.point, gameStatus);
+    }
+
+    if (gameStatus.hasCollided || gameStatus.isGameOver) {
+        b.makeBirdFall(gameElements.bird)
     }
 }
 
@@ -211,9 +212,9 @@ const draw = ({ gameElements, gameStatus }) => {
     r.DrawTextureEx(cloud1, cloud1Pos, 0, 0.3, r.WHITE);
     r.DrawTextureEx(cloud2, cloud2Pos, 0, 0.3, r.WHITE);
 
+    o.drawObstacle(obstacles, sky.height);
     r.DrawTextureEx(grass, ground, 0, 1, r.WHITE);
     r.DrawTextureEx(grass, ground2, 0, 1, r.WHITE);
-    o.drawObstacle(obstacles, sky.height);
     b.drawBird(birdBody, bird);
 
     r.DrawText(`SCORE ${score}`, 500, 20, 30, r.DARKBROWN);

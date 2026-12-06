@@ -38,7 +38,7 @@ const moveObstacles = function (obstacles, velocity, dt) {
     for (const obstacle of obstacles) {
         obstacle.x -= velocity * dt;
 
-        if (obstacle.x + obstacle.width < 0) {
+        if (obstacle.x + obstacle.width <= 0) {
             obstacles.shift();
             obstacles.push(getRandomObstacle(obstacles.at(-1), 500));
         }
