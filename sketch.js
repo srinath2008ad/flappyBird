@@ -99,7 +99,7 @@ const setup = () => {
     const obstacleVelocity = 0.09 * 60 * 60;
     const gravity = { x: 0, y: 0.3 * 60 * 60 };
     const cloudVelocity = { x: 0.03 * 60 * 60, y: 0 };
-    const sunVelocity = { x: 0.0009 * 60 * 60, y: 0 }
+    const sunVelocity = { x: 0.009 * 60 * 60, y: 0 }
 
     const startFlying = false;
     const isGameOver = false;
@@ -150,8 +150,15 @@ const update = (world) => {
         resetGame(world, world.intialState)
     }
 
+    if (!gameStatus.startFlying) {
+        b.animateFlying(gameElements.bird, gamePhysics.gravity, dt)
+    }
+
     if (!(gameStatus.hasCollided || gameStatus.isGameOver)) {
         moveGround([gameElements.ground, gameElements.ground2], gamePhysics.obstacleVelocity, dt);
+        moveCould(gameElements.cloud1Pos, gamePhysics.cloudVelocity, dt);
+        moveCould(gameElements.cloud2Pos, gamePhysics.cloudVelocity, dt);
+        moveSun(gameElements.sunPos, gamePhysics.sunVelocity, dt);
     }
 
     if (gameStatus.startFlying) {
@@ -160,12 +167,8 @@ const update = (world) => {
             return;
         }
 
-        moveCould(gameElements.cloud1Pos, gamePhysics.cloudVelocity, dt);
-        moveCould(gameElements.cloud2Pos, gamePhysics.cloudVelocity, dt);
-        moveSun(gameElements.sunPos, gamePhysics.sunVelocity, dt);
-
-        b.flyBird(gameElements.bird, gamePhysics.gravity, dt);
         b.pullBird(gameElements.bird, gamePhysics.gravity, dt, gameElements.sky.height);
+        b.flyBird(gameElements.bird, gamePhysics.gravity, dt);
 
         if (!gameStatus.hasCollided) {
 
@@ -182,8 +185,7 @@ const update = (world) => {
             }
         }
 
-
-        gameStatus.isGameOver = isOut(gameElements.bird, gameElements.ground.y);
+        gameStatus.isGameOver = isOut(gameElements.bird, gameElements.sky.height);
 
         if (gameStatus.isGameOver) {
             r.PlaySound(gameSounds.hit)
@@ -215,6 +217,7 @@ const draw = ({ gameElements, gameStatus }) => {
     o.drawObstacle(obstacles, sky.height);
     r.DrawTextureEx(grass, ground, 0, 1, r.WHITE);
     r.DrawTextureEx(grass, ground2, 0, 1, r.WHITE);
+    // r.DrawRectangleRec(bird, r.RED);
     b.drawBird(birdBody, bird);
 
     r.DrawText(`SCORE ${score}`, 500, 20, 30, r.DARKBROWN);

@@ -1,7 +1,8 @@
-const r = require("raylib")
+const r = require("raylib");
+const { toRadians } = require("./math");
 
-const hasBirdReachedGround = (birdY, birdHeight, groundY) => {
-    return (birdY + birdHeight) > groundY;
+const isBirdInAir = (birdY, birdHeight, skyEnd) => {
+    return (birdY + birdHeight) > skyEnd;
 }
 
 const resetBird = (bird) => {
@@ -11,7 +12,7 @@ const resetBird = (bird) => {
 }
 
 const pullBird = (bird, gravity, dt, skyEnd) => {
-    if (!hasBirdReachedGround(bird.y, bird.height, skyEnd)) {
+    if (!isBirdInAir(bird.y, bird.height, skyEnd)) {
         bird.x += gravity.x * dt;
         bird.y += gravity.y * dt;
     }
@@ -64,10 +65,6 @@ const checkCollision = (bird, obstacles, skyHeight) => {
     }
 }
 
-const hasTouchedGround = (bird, groundY) => {
-    return (bird.y + bird.height) > groundY
-}
-
 const hasCrossedSky = (bird) => {
     return bird.y < 0;
 }
@@ -88,14 +85,24 @@ const makeBirdFall = (bird) => {
     bird.rotation--;
 }
 
+const animateFlying = (bird, gravity, dt) => {
+    if (bird.y > 349) {
+        startFlying(bird);
+    }
+
+    flyBird(bird, gravity, dt)
+    pullBird(bird, gravity, dt, 700)
+}
+
 module.exports = {
     pullBird,
     startFlying,
     flyBird,
     checkCollision,
-    hasTouchedGround,
+    isBirdInAir,
     hasCrossedPillar,
     hasCrossedSky,
     drawBird,
-    makeBirdFall
+    makeBirdFall,
+    animateFlying
 }   

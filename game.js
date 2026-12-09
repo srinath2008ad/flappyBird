@@ -29,8 +29,8 @@ const moveGround = (grounds, velocity, dt) => {
     }
 }
 
-const isOut = (bird, groundY) => {
-    const hasTouchedGround = b.hasTouchedGround(bird, groundY);
+const isOut = (bird, skyHeight) => {
+    const hasTouchedGround = b.isBirdInAir(bird.y, bird.height, skyHeight);
     const hascrossedSky = b.hasCrossedSky(bird);
 
     return hasTouchedGround || hascrossedSky;
